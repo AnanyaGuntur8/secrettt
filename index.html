@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Princess</title>
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap');
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(circle at center, #ffe3f1, #e8bce6, #c9a0dc, #b18ad5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: 'Cormorant Garamond', serif;
+    position: relative;
+  }
+
+  /* ✨ Falling Sparkles ✨ */
+  .sparkle {
+    position: absolute;
+    font-size: 22px;
+    animation: fall 6s infinite linear;
+    opacity: 0.85;
+    pointer-events: none;
+  }
+
+  @keyframes fall {
+    0%   { transform: translateY(-50px); opacity: 0.9; }
+    100% { transform: translateY(120vh); opacity: 0; }
+  }
+
+  /* Shrink long text */
+  .shrink-text {
+    font-size: 20px !important;
+    line-height: 1.5;
+  }
+
+  /* Book container */
+  #book {
+    width: 550px;
+    height: 400px;
+    background: linear-gradient(135deg, #fffdf8, #fff7ef);
+    border: 4px solid #d4af37;
+    border-radius: 20px;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+    position: relative;
+    overflow: hidden;
+    transition: opacity 1.2s ease;
+  }
+
+  /* Page content */
+  #pageContent {
+    width: 100%;
+    height: 100%;
+    padding: 50px;
+    text-align: center;
+    position: absolute;
+    left: 0;
+    top: 0;
+    opacity: 1;
+    transition: opacity .6s ease;
+  }
+
+  #pageTitle {
+    font-family: 'Cinzel', serif;
+    font-size: 38px;
+    margin-bottom: 20px;
+    color: #b46faf;
+    letter-spacing: 1px;
+  }
+
+  #pageText {
+    font-size: 24px;
+    line-height: 1.7;
+    color: #5a4a5e;
+    font-style: italic;
+    margin-top: 10px;
+  }
+
+  /* Fade animations */
+  .fadeOut {
+    opacity: 0;
+  }
+  .fadeIn {
+    opacity: 1;
+  }
+
+  /* Buttons */
+  .controls {
+    position: fixed;
+    bottom: 60px;
+    display: flex;
+    gap: 20px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #e8b4d4, #d4a5d4);
+    padding: 14px 32px;
+    border-radius: 25px;
+    border: 3px solid #c9a0dc;
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    cursor: pointer;
+    color: #6b3074;
+    box-shadow: 0px 5px 15px rgba(0,0,0,0.2);
+    letter-spacing: 1px;
+  }
+
+  button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* Final Birthday Message */
+  #finalMessage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(.5);
+    font-size: 65px;
+    font-family: 'Cinzel', serif;
+    font-weight: 700;
+    color: white;
+    opacity: 0;
+    text-align: center;
+    text-shadow: 0 0 25px #e8b4d4;
+    animation: none;
+    pointer-events: none;
+    width: 100%;
+  }
+
+  /* shimmer animation */
+  @keyframes shimmer {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2); }
+    40% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); text-shadow: 0 0 40px white; }
+  }
+
+  /* ✨ Sparkle Burst Animation ✨ */
+  .burst-sparkle {
+    position: fixed;
+    font-size: 24px;
+    opacity: 0;
+    pointer-events: none;
+    animation: burst 1.8s ease-out forwards;
+  }
+
+  @keyframes burst {
+    0% {
+      transform: translate(-50%, -50%) scale(0.3);
+      opacity: 1;
+    }
+    70% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(var(--x), var(--y)) scale(0.9);
+      opacity: 0;
+    }
+  }
+
+</style>
+</head>
+
+<body>
+
+<!-- Falling Sparkles -->
+<span class="sparkle" style="top:10%; left:15%;">✨</span>
+<span class="sparkle" style="top:20%; left:80%;">⭐</span>
+<span class="sparkle" style="top:70%; left:10%;">💫</span>
+<span class="sparkle" style="top:80%; left:85%;">✨</span>
+
+<!-- Fairytale Book -->
+<div id="book">
+  <div id="pageContent">
+    <div id="pageTitle">Princess Sabeen's Story</div>
+    <div id="pageText">Once upon a shimmering morning,<br>a magical tale began...</div>
+  </div>
+</div>
+
+<!-- Controls -->
+<div class="controls">
+  <button id="prevBtn" onclick="prevPage()" disabled>← Previous</button>
+  <button id="nextBtn" onclick="nextPage()">Next →</button>
+</div>
+
+<!-- Final Message -->
+<div id="finalMessage">✨ HAPPY BIRTHDAY SABEEN
+  <p class="text-center text-lg mt-4">I hope your years to come are magical!!</p> ✨
+</div>
+
+<script>
+
+  /* ✨ Sparkle Burst Function ✨ */
+  function sparkleBurst() {
+    const final = document.getElementById("finalMessage");
+    const rect = final.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+
+    const emojis = ["✨", "💖", "⭐", "💫", "🌟"];
+
+    for (let i = 0; i < 25; i++) {
+      const s = document.createElement("div");
+      s.className = "burst-sparkle";
+      s.innerHTML = emojis[Math.floor(Math.random() * emojis.length)];
+
+      const angle = Math.random() * 2 * Math.PI;
+      const distance = 150 + Math.random() * 150;
+
+      s.style.left = centerX + "px";
+      s.style.top = centerY + "px";
+      s.style.setProperty("--x", Math.cos(angle) * distance + "px");
+      s.style.setProperty("--y", Math.sin(angle) * distance + "px");
+
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 2000);
+    }
+  }
+
+  /* ✨ Story Pages ✨ */
+  const pages = [
+    {
+      title: "Princess Sabeen's Story",
+      text: "Once upon a shimmering morning,<br>a magical tale began about a princess<br>with a radiant smile and a warm heart."
+    },
+    {
+      title: "Her Wonderful Light",
+      text: "Princess Sabeen was kind, thoughtful, funny,<br>and caring. She helped everyone,<br>bringing joy wherever she went."
+    },
+    {
+      title: "Her Magical Gifts",
+      text: "She was brave, creative, elegant, strong,<br>and compassionate. Her gentle sweetness<br>and princess energy 💗 inspired the whole kingdom."
+    },
+    {
+      title: "A Fairy’s Blessing",
+      text: `
+        <div class="shrink-text">
+          She was smart, clever, adventurous,<br>
+          graceful, loved by everyone,<br>
+          and even a talented writer and artist!<br><br>
+          A fairy saw how fabulous she was so the fairy wanted to give 
+          Princess Sabeen a present!! The fairy waved her wand and said<br>
+          <b>“Bippity... Boppity... Boo! (press reveal present on the bottom)”</b>
+        </div>
+      `
+    }
+  ];
+
+  let current = 0;
+
+  function updatePage() {
+    const page = document.getElementById("pageContent");
+    const title = document.getElementById("pageTitle");
+    const text = document.getElementById("pageText");
+
+    page.classList.add("fadeOut");
+
+    setTimeout(() => {
+      title.innerHTML = pages[current].title;
+      text.innerHTML = pages[current].text;
+      page.classList.remove("fadeOut");
+      page.classList.add("fadeIn");
+    }, 300);
+  }
+
+  function nextPage() {
+    if (current < pages.length - 1) {
+      current++;
+      updateButtons();
+      updatePage();
+    } else {
+      endBook();
+    }
+  }
+
+  function prevPage() {
+    if (current > 0) {
+      current--;
+      updateButtons();
+      updatePage();
+    }
+  }
+
+  function updateButtons() {
+    prevBtn.disabled = current === 0;
+    nextBtn.innerHTML = (current === pages.length - 1) ? "Reveal Present!" : "Next →";
+  }
+
+  function endBook() {
+    document.getElementById("book").style.opacity = 0;
+
+    const final = document.getElementById("finalMessage");
+    final.style.animation = "shimmer 2.5s forwards";
+
+    document.querySelector(".controls").style.display = "none";
+
+    setTimeout(() => {
+      sparkleBurst();
+    }, 800);
+  }
+
+</script>
+
+</body>
+</html>
